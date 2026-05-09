@@ -1,0 +1,86 @@
+AgriPulse
+Smart farm intelligence platform. Real-time sensor data pipeline
+with Go concurrency, Python data engineering, and React UI.
+Architecture
+Python simulator  →  Kafka (Redpanda)  →  Go worker pool  →  TimescaleDB
+                                                ↓
+                                        WebSocket hub  →  React dashboard
+                                                ↓
+                                        Python ML (FastAPI)
+Python — sensor simulation, Airflow DAGs, dbt, ML models
+Go     — Kafka consumer pool, WebSocket hub, alert engine, REST API
+React  — live charts, farm map, alert feed
+
+Quick start
+1. Start infrastructure
+bashdocker compose up -d
+# Starts: TimescaleDB, Redpanda (Kafka), Redis, Airflow
+# Wait ~30s for services to be healthy
+2. Verify Kafka topics exist
+bashdocker exec agripulse-kafka rpk topic list
+# sensor-readings   weather-events   market-prices
+3. Run the Python simulator
+bashcd simulator
+pip install confluent-kafka
+python simulator.py
+# [INFO] AgriPulse simulator started — 10 farms, 5s interval
+# [INFO] Publishing to Kafka at localhost:9092
+4. Run the Go server
+bash# From repo root
+go mod tidy
+go run main.go
+# [MAIN] database pool connected
+# [MAIN] WebSocket hub started
+# [POOL] started 50 workers, consuming topics: [sensor-readings weather-events]
+# [MAIN] HTTP server listening on :8080
+5. Run the React frontend
+bashcd frontend
+npm install
+npm run dev
+# http://localhost:5173
+6. Optional: open Kafka console
+http://localhost:8082   — Redpanda Console (Kafka UI)
+http://localhost:8081   — Airflow UI (admin/admin)
+
+Environment variables
+VariableDefaultDATABASE_URLpostgres://agripulse:secret@localhost:5432/agripulseKAFKA_BOOTSTRAPlocalhost:9092PORT8080
+
+Key files
+agripulse/
+├── main.go                          # Go entry point, wires everything
+├── internal/
+│   ├── worker/pool.go               # Kafka consumer + worker pool (50 goroutines)
+│   └── hub/hub.go                   # WebSocket broadcast hub
+├── simulator/
+│   └── simulator.py                 # Python sensor simulator → Kafka
+├── frontend/
+│   └── src/LiveSensorChart.jsx      # React live chart + alert feed
+├── schema.sql                       # TimescaleDB hypertable schema
+└── docker-compose.yml               # Full local dev stack
+
+How the Go concurrency works
+Kafka topic
+    │
+    ▼
+Consumer loop (1 goroutine)
+    │  non-blocking send
+    ▼
+jobCh (buffered channel, capacity = workers × 4)
+    │
+    ├── worker goroutine 1  ─┐
+    ├── worker goroutine 2   ├── evaluateRules() → alertCh → WebSocket hub
+    ├── ...                  │
+    └── worker goroutine 50 ─┘
+                             │
+                             └── batchWriter → TimescaleDB (every 5s or 100 rows)
+Each goroutine pulls from jobCh independently.
+The hub goroutine owns the clients map — no mutex needed.
+Total overhead for 50 goroutines: ~200KB RAM.
+
+Injecting anomalies (for testing alerts)
+The simulator randomly injects anomalies at 2% probability.
+Force one manually:
+python# In simulator.py, temporarily set:
+inject = True   # line in the farm loop
+The Go alert engine will fire a CRITICAL alert, which the WebSocket hub
+immediately fans out to all connected React dashboards.

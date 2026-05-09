@@ -1,0 +1,240 @@
+# AgriPulse — local dev stack
+# docker compose up -d
+
+
+services:
+
+  # ── TimescaleDB — app data only ───────────────────────────────────────────
+  db:
+    image: timescale/timescaledb-ha:pg16
+    container_name: agripulse-db
+    environment:
+      POSTGRES_DB:       agripulse
+      POSTGRES_USER:     agripulse
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/home/postgres/pgdata/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agripulse -d agripulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Separate PostgreSQL for Airflow metadata ──────────────────────────────
+  airflow-db:
+    image: postgres:16-alpine
+    container_name: agripulse-airflow-db
+    environment:
+      POSTGRES_DB:       airflow
+      POSTGRES_USER:     airflow
+      POSTGRES_PASSWORD: airflow
+    volumes:
+      - airflow_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Airflow DB init (runs once, then exits) ───────────────────────────────
+  # Separating init from the main service avoids the race condition entirely.
+  airflow-init:
+    image: apache/airflow:2.9.1
+    container_name: agripulse-airflow-init
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR:             LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES:        "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY:      "agripulse-dev-secret"
+    command: >
+      bash -c "
+        airflow db migrate &&
+        airflow connections create-default-connections &&
+        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@agripulse.local &&
+        echo 'Airflow init complete.'
+      "
+    restart: "no"
+
+  # ── Airflow webserver ─────────────────────────────────────────────────────
+  airflow-webserver:
+    image: apache/airflow:2.9.1
+    container_name: agripulse-airflow
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    environment:
+      AIRFLOW__CORE__EXECUTOR:             LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES:        "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY:      "agripulse-dev-secret"
+      AGRIPULSE_DB_URL:                    postgresql+psycopg2://agripulse:secret@db:5432/agripulse
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - airflow_logs:/opt/airflow/logs
+    command: airflow webserver
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ── Airflow scheduler ─────────────────────────────────────────────────────
+  airflow-scheduler:
+    image: apache/airflow:2.9.1
+    container_name: agripulse-airflow-scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    environment:
+      AIRFLOW__CORE__EXECUTOR:             LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES:        "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY:      "agripulse-dev-secret"
+      AGRIPULSE_DB_URL:                    postgresql+psycopg2://agripulse:secret@db:5432/agripulse
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - airflow_logs:/opt/airflow/logs
+    command: airflow scheduler
+
+  # ── Redpanda (Kafka-compatible) ───────────────────────────────────────────
+  redpanda:
+    image: redpandadata/redpanda:latest
+    container_name: agripulse-kafka
+    command:
+      - redpanda start
+      - --smp 1
+      - --memory 512M
+      - --overprovisioned
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://localhost:9092
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "info"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Create Kafka topics once Redpanda is healthy
+  redpanda-init:
+    image: redpandadata/redpanda:latest
+    container_name: agripulse-kafka-init
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: >
+      bash -c "
+        rpk topic create sensor-readings --brokers redpanda:9092 --partitions 6 &&
+        rpk topic create weather-events  --brokers redpanda:9092 --partitions 3 &&
+        rpk topic create market-prices   --brokers redpanda:9092 --partitions 3 &&
+        echo 'Topics created.'
+      "
+    restart: "no"
+
+  # ── Redis ─────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: agripulse-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --save 60 1 --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # ── Redpanda Console (Kafka UI) ───────────────────────────────────────────
+  console:
+    image: redpandadata/redpanda:latest
+    container_name: agripulse-kafka-ui
+    depends_on:
+      - redpanda
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8082:8080"
+
+  # ── ML Microservices ──────────────────────────────────────────────────────
+
+  # Yield Predictor — XGBoost model, port 8001
+  yield-predictor:
+    build:
+      context: ./ml/yield_predictor
+      dockerfile: Dockerfile
+      network: host
+    container_name: agripulse-yield-predictor
+    environment:
+      DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Price Forecaster — AutoARIMA model, port 8002
+  price-forecaster:
+    build:
+      context: ./ml/price_forecaster
+      dockerfile: Dockerfile
+      network: host
+    container_name: agripulse-price-forecaster
+    environment:
+      DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+    ports:
+      - "8002:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # Anomaly Detector — Isolation Forest, port 8003
+  anomaly-detector:
+    build:
+      context: ./ml/anomaly_detector
+      dockerfile: Dockerfile
+      network: host
+    container_name: agripulse-anomaly-detector
+    environment:
+      DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+    ports:
+      - "8003:8003"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  db_data:
+  airflow_db_data:
+  redpanda_data:
+  redis_data:
+  airflow_logs:
