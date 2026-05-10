@@ -11,6 +11,7 @@ GET  /health
 """
 
 import os
+import sys
 import logging
 from datetime import datetime, timezone, timedelta
 from typing import Optional
@@ -19,15 +20,26 @@ import numpy as np
 import pandas as pd
 import psycopg2
 import psycopg2.extras
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 from statsforecast import StatsForecast
 from statsforecast.models import AutoARIMA
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from shared.auth import require_api_key  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("price_forecaster")
 
-app = FastAPI(title="AgriPulse Price Forecaster", version="1.0.0")
+app = FastAPI(
+    title="AgriPulse Price Forecaster",
+    version="1.0.0",
+    description=(
+        "Forecasts commodity prices for the next 7 days using AutoARIMA. "
+        "Requires `X-ML-API-Key` header when `ML_API_KEY` env var is set."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
 
 DB_URL = os.getenv(
     "DATABASE_URL",
@@ -150,9 +162,9 @@ def run_autoarima(df: pd.DataFrame, periods: int = 7) -> list[dict]:
 # ── API ────────────────────────────────────────────────────────────────────────
 
 class ForecastRequest(BaseModel):
-    commodity: str
-    market:    Optional[str] = None
-    days:      int = 7
+    commodity: str          = Field(..., example="wheat", description="Commodity name (wheat, rice, cotton, sugarcane, maize, soybean, onion, tomato)")
+    market:    Optional[str] = Field(None, example="Ludhiana", description="Optional market/mandi name to filter history")
+    days:      int           = Field(7, ge=1, le=30, description="Forecast horizon in days (1–30)")
 
 
 class ForecastDay(BaseModel):
@@ -174,12 +186,12 @@ class ForecastResponse(BaseModel):
     generated_at: str
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check", tags=["ops"])
 def health():
     return {"status": "ok", "service": "price_forecaster"}
 
 
-@app.get("/commodities")
+@app.get("/commodities", summary="List available commodities", tags=["ml"])
 def list_commodities():
     try:
         with get_db() as conn:
@@ -193,7 +205,7 @@ def list_commodities():
         return {"commodities": list(COMMODITY_REFERENCE.keys()), "note": str(e)}
 
 
-@app.post("/forecast", response_model=ForecastResponse)
+@app.post("/forecast", response_model=ForecastResponse, summary="Forecast commodity prices", tags=["ml"])
 def forecast(req: ForecastRequest):
     if req.days < 1 or req.days > 30:
         raise HTTPException(status_code=400, detail="days must be between 1 and 30")

@@ -84,17 +84,26 @@ def gauss(mean: float, std: float, lo: float, hi: float) -> float:
 
 def make_farm_profiles(n: int) -> List[dict]:
     """Each farm gets slightly different baseline conditions."""
-    crops = ["wheat", "rice", "cotton", "sugarcane", "maize"]
+    crops   = ["wheat", "rice", "cotton", "sugarcane", "maize"]
     regions = ["Punjab", "Maharashtra", "Andhra Pradesh", "Rajasthan", "UP"]
+
+    # Fixed farm names matching the DB seed data
+    names = [
+        "Sharma Farm", "Patel Fields", "Reddy Acres", "Singh Estate",
+        "Kumar Plots",  "Joshi Farm",   "Mehta Fields", "Rao Acres",
+        "Verma Estate", "Gupta Plots",
+    ]
+
     profiles = []
     for i in range(n):
         profiles.append({
-            "farm_id":        f"FARM-{i+1:03d}",
-            "crop":           random.choice(crops),
-            "region":         random.choice(regions),
-            "base_moisture":  random.uniform(40, 65),   # % VWC baseline
-            "base_ph":        random.uniform(6.2, 7.4),
-            "temp_offset":    random.uniform(-3, 3),    # micro-climate shift
+            "farm_id":       f"FARM-{i+1:03d}",
+            "name":          names[i] if i < len(names) else f"Farm {i+1}",
+            "crop":          crops[i % len(crops)],
+            "region":        regions[i % len(regions)],
+            "base_moisture": random.uniform(40, 65),  # % VWC baseline
+            "base_ph":       random.uniform(6.2, 7.4),
+            "temp_offset":   random.uniform(-3, 3),   # small micro-climate shift
         })
     return profiles
 

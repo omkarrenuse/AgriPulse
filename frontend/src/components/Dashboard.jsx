@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import { useLiveFeed } from "../hooks/useLiveFeed"
 import { useFarmStore } from "../store/useFarmStore"
+import useAuthStore from "../store/useAuthStore"
 import SensorChart from "./SensorChart"
 import StatCard from "./StatCard"
 import AlertPanel from "./AlertPanel"
@@ -15,14 +16,34 @@ export default function Dashboard({ farms, selectedFarm, onSelectFarm, user, onL
   useLiveFeed()
 
   const [showAdmin, setShowAdmin] = useState(false)
-  const connected = useFarmStore((s) => s.connected)
-  const latest    = useFarmStore((s) => s.latest[selectedFarm?.id])
-  const allAlerts = useFarmStore((s) => s.alerts)
+  const connected  = useFarmStore((s) => s.connected)
+  const latest     = useFarmStore((s) => s.latest[selectedFarm?.id])
+  const allAlerts  = useFarmStore((s) => s.alerts)
+  const addAlert   = useFarmStore((s) => s.addAlert)
+  const { authFetch } = useAuthStore()
 
+  // Filter alerts for the currently selected farm
   const alerts = useMemo(
     () => allAlerts.filter((a) => a.FarmID === selectedFarm?.id),
     [allAlerts, selectedFarm?.id]
   )
+
+  // On farm selection, fetch recent alerts from DB so we don't miss
+  // alerts that fired before this browser session connected via WebSocket.
+  useEffect(() => {
+    if (!selectedFarm?.id) return
+    authFetch(`http://localhost:8080/api/v1/farms/${selectedFarm.id}/alerts`)
+      .then(async (r) => {
+        const text = await r.text()
+        if (!text) return
+        try {
+          const data = JSON.parse(text)
+          if (Array.isArray(data)) data.forEach((a) => addAlert(a))
+        } catch (_) {}
+      })
+      .catch(() => {})
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedFarm?.id])
 
   if (!selectedFarm) return null
 

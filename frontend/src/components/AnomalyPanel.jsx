@@ -29,9 +29,21 @@ export default function AnomalyPanel({ farm }) {
       `http://localhost:8080/api/v1/farms/${farm.id}/anomalies?hours=${hours}`,
       { method: "POST" }
     )
-      .then(r => r.json())
+      .then(async (r) => {
+        const text = await r.text()
+        let d
+        try {
+          d = JSON.parse(text)
+        } catch {
+          // Server returned non-JSON (plain-text 500, nginx error page, etc.)
+          throw new Error(`Service error (HTTP ${r.status}): ${text.slice(0, 120)}`)
+        }
+        if (!r.ok) {
+          throw new Error(d.detail || d.error || `HTTP ${r.status}`)
+        }
+        return d
+      })
       .then(d => {
-        if (d.error || d.detail) throw new Error(d.error || d.detail)
         setData(d)
         setExpanded(null)
       })

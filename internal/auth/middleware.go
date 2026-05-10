@@ -27,6 +27,9 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 		c.Set(claimsKey, claims)
+		// Also expose user_id at top level so the request logger can read it
+		// without importing the auth package from middleware.
+		c.Set("user_id", claims.UserID)
 		c.Next()
 	}
 }

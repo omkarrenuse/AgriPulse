@@ -10,6 +10,7 @@ GET  /health
 """
 
 import os
+import sys
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -17,14 +18,26 @@ from typing import Optional
 import numpy as np
 import psycopg2
 import psycopg2.extras
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 import xgboost as xgb
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from shared.auth import require_api_key  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("yield_predictor")
 
-app = FastAPI(title="AgriPulse Yield Predictor", version="1.0.0")
+app = FastAPI(
+    title="AgriPulse Yield Predictor",
+    version="1.0.0",
+    description=(
+        "Predicts crop yield (tonnes/ha) for the next harvest using XGBoost "
+        "trained on 30-day sensor and weather history. "
+        "Requires `X-ML-API-Key` header when `ML_API_KEY` env var is set."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
 
 DB_URL = os.getenv(
     "DATABASE_URL",
@@ -259,7 +272,7 @@ def get_model(crop: str) -> xgb.XGBRegressor:
 # ── API ────────────────────────────────────────────────────────────────────────
 
 class PredictRequest(BaseModel):
-    farm_id: str
+    farm_id: str = Field(..., example="FARM-001", description="Farm identifier (FARM-NNN format)")
 
 
 class PredictResponse(BaseModel):
@@ -276,12 +289,12 @@ class PredictResponse(BaseModel):
     generated_at:     str
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check", tags=["ops"])
 def health():
     return {"status": "ok", "service": "yield_predictor"}
 
 
-@app.post("/predict", response_model=PredictResponse)
+@app.post("/predict", response_model=PredictResponse, summary="Predict crop yield", tags=["ml"])
 def predict(req: PredictRequest):
     farm = fetch_farm(req.farm_id)
     if not farm:

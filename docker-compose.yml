@@ -169,12 +169,13 @@ services:
   # Yield Predictor — XGBoost model, port 8001
   yield-predictor:
     build:
-      context: ./ml/yield_predictor
-      dockerfile: Dockerfile
+      context: ./ml
+      dockerfile: yield_predictor/Dockerfile
       network: host
     container_name: agripulse-yield-predictor
     environment:
       DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+      ML_API_KEY:   ${ML_API_KEY:-}
     ports:
       - "8001:8001"
     depends_on:
@@ -191,12 +192,13 @@ services:
   # Price Forecaster — AutoARIMA model, port 8002
   price-forecaster:
     build:
-      context: ./ml/price_forecaster
-      dockerfile: Dockerfile
+      context: ./ml
+      dockerfile: price_forecaster/Dockerfile
       network: host
     container_name: agripulse-price-forecaster
     environment:
       DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+      ML_API_KEY:   ${ML_API_KEY:-}
     ports:
       - "8002:8002"
     depends_on:
@@ -213,12 +215,13 @@ services:
   # Anomaly Detector — Isolation Forest, port 8003
   anomaly-detector:
     build:
-      context: ./ml/anomaly_detector
-      dockerfile: Dockerfile
+      context: ./ml
+      dockerfile: anomaly_detector/Dockerfile
       network: host
     container_name: agripulse-anomaly-detector
     environment:
       DATABASE_URL: postgres://agripulse:secret@db:5432/agripulse
+      ML_API_KEY:   ${ML_API_KEY:-}
     ports:
       - "8003:8003"
     depends_on:

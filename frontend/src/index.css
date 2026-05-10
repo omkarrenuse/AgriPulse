@@ -402,7 +402,8 @@ html, body, #root { height: 100%; background: var(--bg); color: var(--text); fon
 
 .alert-row {
   display: grid;
-  grid-template-columns: 80px 1fr 1fr auto;
+  /* level | rule | farm name | value | time */
+  grid-template-columns: 80px 1fr 140px 1fr auto;
   align-items: center;
   gap: 1rem;
   padding: 8px 12px;
@@ -431,6 +432,14 @@ html, body, #root { height: 100%; background: var(--bg); color: var(--text); fon
 .level-warning  .alert-level { color: var(--yellow); }
 
 .alert-rule  { color: var(--text2); text-transform: capitalize; }
+.alert-farm  {
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .alert-val   { color: var(--text3); font-size: 0.68rem; }
 .alert-time  { color: var(--text3); font-size: 0.65rem; white-space: nowrap; }
 

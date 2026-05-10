@@ -14,11 +14,16 @@ export default function YieldForecast({ farm }) {
     authFetch(`http://localhost:8080/api/v1/farms/${farm.id}/yield-forecast`, {
       method: "POST",
     })
-      .then(r => r.json())
-      .then(d => {
-        if (d.error || d.detail) throw new Error(d.error || d.detail)
-        setData(d)
+      .then(async (r) => {
+        const text = await r.text()
+        let d
+        try { d = JSON.parse(text) } catch {
+          throw new Error(`Service error (HTTP ${r.status}): ${text.slice(0, 120)}`)
+        }
+        if (!r.ok) throw new Error(d.detail || d.error || `HTTP ${r.status}`)
+        return d
       })
+      .then(d => setData(d))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
   }, [farm?.id, authFetch])

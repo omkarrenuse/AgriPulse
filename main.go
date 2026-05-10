@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -20,10 +21,17 @@ import (
 
 	"agripulse/internal/auth"
 	"agripulse/internal/hub"
+	"agripulse/internal/middleware"
+	"agripulse/internal/mlauth"
 	"agripulse/internal/worker"
 )
 
 func main() {
+	// ── 0. Structured logger ───────────────────────────────────────────────
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: slog.LevelInfo,
+	})))
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -94,7 +102,11 @@ func main() {
 func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.Engine {
 	r := gin.New()
 
-	// CORS — must be first middleware, handles OPTIONS preflight
+	// ── Global middleware (order matters) ──────────────────────────────────
+	// 1. Recovery — catch panics before anything else logs them
+	r.Use(gin.Recovery())
+
+	// 2. CORS — must handle OPTIONS before auth/logging touch the request
 	r.Use(func(c *gin.Context) {
 		origin := c.GetHeader("Origin")
 		if origin == "" {
@@ -111,7 +123,8 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 		c.Next()
 	})
 
-	r.Use(gin.Logger(), gin.Recovery())
+	// 3. Structured request logger (replaces gin.Logger())
+	r.Use(middleware.RequestLogger())
 
 	// ── Public routes (no auth) ────────────────────────────────────────────
 	r.GET("/api/v1/health", func(c *gin.Context) {
@@ -202,8 +215,59 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 			c.JSON(http.StatusOK, rows)
 		})
 
+		// GET /api/v1/farms/:farm_id/alerts — recent alerts (last 24h, max 50)
+		// Called on page load so the frontend has alerts even if it connected after they fired.
+		api.GET("/farms/:farm_id/alerts", middleware.ValidFarmID(), func(c *gin.Context) {
+			farmID := c.Param("farm_id")
+			if !canAccessFarm(c, db, farmID) {
+				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
+				return
+			}
+			rows, err := db.Query(c.Request.Context(), `
+				SELECT
+					a.farm_id,
+					f.name        AS farm_name,
+					a.time,
+					a.level,
+					a.rule,
+					a.value,
+					a.threshold
+				FROM alerts a
+				JOIN farms f ON f.id = a.farm_id
+				WHERE a.farm_id = $1
+				  AND a.time > now() - INTERVAL '24 hours'
+				ORDER BY a.time DESC
+				LIMIT 50
+			`, farmID)
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+				return
+			}
+			defer rows.Close()
+
+			type AlertRow struct {
+				FarmID    string    `json:"FarmID"`
+				FarmName  string    `json:"FarmName"`
+				Timestamp time.Time `json:"Timestamp"`
+				Level     string    `json:"Level"`
+				Rule      string    `json:"Rule"`
+				Value     float64   `json:"Value"`
+				Threshold float64   `json:"Threshold"`
+			}
+			var alerts []AlertRow
+			for rows.Next() {
+				var a AlertRow
+				rows.Scan(&a.FarmID, &a.FarmName, &a.Timestamp, &a.Level, &a.Rule, &a.Value, &a.Threshold)
+				alerts = append(alerts, a)
+			}
+			if alerts == nil {
+				alerts = []AlertRow{}
+			}
+			c.JSON(http.StatusOK, alerts)
+		})
+
 		// GET /api/v1/farms/:farm_id/latest
-		api.GET("/farms/:farm_id/latest", func(c *gin.Context) {
+		api.GET("/farms/:farm_id/latest", middleware.ValidFarmID(), func(c *gin.Context) {
 			farmID := c.Param("farm_id")
 			if !canAccessFarm(c, db, farmID) {
 				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
@@ -228,19 +292,19 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 		})
 
 		// GET /api/v1/farms/:farm_id/history
-		api.GET("/farms/:farm_id/history", func(c *gin.Context) {
+		api.GET("/farms/:farm_id/history", middleware.ValidFarmID(), middleware.ParseHoursQuery(1, 168), func(c *gin.Context) {
 			farmID := c.Param("farm_id")
 			if !canAccessFarm(c, db, farmID) {
 				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
 				return
 			}
-			hours := c.DefaultQuery("hours", "24")
+			hours := c.MustGet("hours_int").(int)
 			rows, err := db.Query(c.Request.Context(), `
 				SELECT time_bucket('15 minutes', time) AS bucket,
 				       avg(soil_moisture), avg(temperature), avg(humidity)
 				FROM sensor_readings
 				WHERE farm_id = $1
-				  AND time > now() - ($2 || ' hours')::interval
+				  AND time > now() - make_interval(hours => $2)
 				GROUP BY bucket ORDER BY bucket DESC
 			`, farmID, hours)
 			if err != nil {
@@ -267,7 +331,7 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 
 		// POST /api/v1/farms/:farm_id/yield-forecast
 		// Proxies to yield_predictor service
-		api.POST("/farms/:farm_id/yield-forecast", func(c *gin.Context) {
+		api.POST("/farms/:farm_id/yield-forecast", middleware.ValidFarmID(), func(c *gin.Context) {
 			farmID := c.Param("farm_id")
 			if !canAccessFarm(c, db, farmID) {
 				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
@@ -280,9 +344,20 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 		// POST /api/v1/ml/price-forecast
 		// Proxies to price_forecaster service
 		api.POST("/ml/price-forecast", func(c *gin.Context) {
-			var body map[string]interface{}
-			if err := c.ShouldBindJSON(&body); err != nil {
-				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			var body struct {
+				Commodity string `json:"commodity" binding:"required"`
+				Market    string `json:"market"`
+				Days      int    `json:"days"`
+			}
+			if !middleware.BindJSON(c, &body) {
+				return
+			}
+			if msg := middleware.ValidateCommodity(body.Commodity); msg != "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": msg})
+				return
+			}
+			if body.Days < 0 || body.Days > 30 {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "days must be between 1 and 30"})
 				return
 			}
 			proxyMLRaw(c, getEnv("PRICE_FORECASTER_URL", "http://localhost:8002"), "/forecast", body)
@@ -290,13 +365,13 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 
 		// POST /api/v1/farms/:farm_id/anomalies
 		// Proxies to anomaly_detector service
-		api.POST("/farms/:farm_id/anomalies", func(c *gin.Context) {
+		api.POST("/farms/:farm_id/anomalies", middleware.ValidFarmID(), middleware.ParseHoursQuery(1, 168), func(c *gin.Context) {
 			farmID := c.Param("farm_id")
 			if !canAccessFarm(c, db, farmID) {
 				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
 				return
 			}
-			hours := c.DefaultQuery("hours", "24")
+			hours := c.MustGet("hours_int").(int)
 			proxyML(c, getEnv("ANOMALY_DETECTOR_URL", "http://localhost:8003"),
 				"/detect", map[string]interface{}{"farm_id": farmID, "hours": hours})
 		})
@@ -533,7 +608,19 @@ func proxyMLRaw(c *gin.Context, baseURL, path string, body interface{}) {
 	client := &http.Client{Timeout: 30 * time.Second}
 	url := fmt.Sprintf("%s%s", baseURL, path)
 
-	resp, err := client.Post(url, "application/json", bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(c.Request.Context(), http.MethodPost, url, bytes.NewReader(payload))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to build ML request"})
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	// Forward the shared ML API key so the Python services can authenticate
+	if key := mlauth.Key(); key != "" {
+		req.Header.Set(mlauth.HeaderName, key)
+	}
+
+	resp, err := client.Do(req)
 	if err != nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{
 			"error":   "ML service unavailable",

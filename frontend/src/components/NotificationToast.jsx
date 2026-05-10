@@ -57,7 +57,8 @@ export default function NotificationToast() {
               <span className={`toast-level level-${alert.Level?.toLowerCase()}`}>
                 {alert.Level}
               </span>
-              <span className="toast-farm">{alert.FarmID}</span>
+              {/* Prefer human-readable farm name over raw ID */}
+              <span className="toast-farm">{alert.FarmName || alert.FarmID}</span>
             </div>
             <div className="toast-message">
               {alert.Rule?.replace(/_/g, " ")} — {alert.Value?.toFixed(2)}

@@ -65,15 +65,54 @@ const (
 )
 
 type Alert struct {
-	FarmID    string
-	Timestamp time.Time
-	Level     AlertLevel
-	Rule      string
-	Value     float64
-	Threshold float64
+	FarmID    string     `json:"FarmID"`
+	FarmName  string     `json:"FarmName"`  // human-readable name, e.g. "Sharma Farm"
+	Timestamp time.Time  `json:"Timestamp"`
+	Level     AlertLevel `json:"Level"`
+	Rule      string     `json:"Rule"`
+	Value     float64    `json:"Value"`
+	Threshold float64    `json:"Threshold"`
 }
 
-func evaluateRules(r SensorReading) []Alert {
+// ── Alert cooldown tracker ────────────────────────────────────────────────────
+// Prevents the same (farm, rule) pair from firing more than once per cooldown
+// window. Multiple farms can still fire the same rule simultaneously — the key
+// is per-farm, so FARM-001/heat_stress and FARM-002/heat_stress are independent.
+//
+// We use time.Now() (wall clock) rather than the sensor timestamp so the
+// cooldown is always measured in real elapsed time, not simulated time.
+
+const alertCooldown = 5 * time.Minute
+
+type cooldownKey struct {
+	farmID string
+	rule   string
+}
+
+type alertCooldownTracker struct {
+	mu   sync.Mutex
+	last map[cooldownKey]time.Time
+}
+
+func newCooldownTracker() *alertCooldownTracker {
+	return &alertCooldownTracker{last: make(map[cooldownKey]time.Time)}
+}
+
+// allow returns true if the alert should fire (cooldown has elapsed).
+// It updates the last-fired time when returning true.
+func (t *alertCooldownTracker) allow(farmID, rule string) bool {
+	k := cooldownKey{farmID, rule}
+	now := time.Now()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if last, ok := t.last[k]; ok && now.Sub(last) < alertCooldown {
+		return false
+	}
+	t.last[k] = now
+	return true
+}
+
+func evaluateRules(r SensorReading, cooldown *alertCooldownTracker) []Alert {
 	var alerts []Alert
 
 	type rule struct {
@@ -97,6 +136,9 @@ func evaluateRules(r SensorReading) []Alert {
 	ts, _ := r.ParsedTime()
 	for _, rule := range rules {
 		if rule.cmp(rule.value, rule.threshold) {
+			if !cooldown.allow(r.FarmID, rule.name) {
+				continue // same farm+rule fired within the last 5 minutes — suppress
+			}
 			alerts = append(alerts, Alert{
 				FarmID: r.FarmID, Timestamp: ts,
 				Level: rule.level, Rule: rule.name,
@@ -229,18 +271,52 @@ type PoolConfig struct {
 }
 
 type Pool struct {
-	cfg    PoolConfig
-	jobCh  chan *kafka.Message
-	writer *batchWriter
-	wg     sync.WaitGroup
+	cfg      PoolConfig
+	jobCh    chan *kafka.Message
+	writer   *batchWriter
+	wg       sync.WaitGroup
+	cooldown *alertCooldownTracker
+
+	// farmNames caches farm_id → name so alerts carry a human-readable label.
+	// Populated lazily on first alert; refreshed if a lookup misses.
+	farmNamesMu sync.RWMutex
+	farmNames   map[string]string
 }
 
 func NewPool(cfg PoolConfig) *Pool {
 	return &Pool{
-		cfg:    cfg,
-		jobCh:  make(chan *kafka.Message, cfg.Workers*4),
-		writer: newBatchWriter(cfg.DBPool),
+		cfg:       cfg,
+		jobCh:     make(chan *kafka.Message, cfg.Workers*4),
+		writer:    newBatchWriter(cfg.DBPool),
+		cooldown:  newCooldownTracker(),
+		farmNames: make(map[string]string),
 	}
+}
+
+// farmName returns the human-readable name for a farm ID.
+// It checks the in-memory cache first, then queries the DB once on a miss.
+func (p *Pool) farmName(farmID string) string {
+	p.farmNamesMu.RLock()
+	name, ok := p.farmNames[farmID]
+	p.farmNamesMu.RUnlock()
+	if ok {
+		return name
+	}
+
+	// Cache miss — query DB
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	var n string
+	err := p.cfg.DBPool.QueryRow(ctx,
+		`SELECT COALESCE(name, id) FROM farms WHERE id = $1`, farmID).Scan(&n)
+	if err != nil || n == "" {
+		n = farmID // fallback to ID if DB unreachable
+	}
+
+	p.farmNamesMu.Lock()
+	p.farmNames[farmID] = n
+	p.farmNamesMu.Unlock()
+	return n
 }
 
 func (p *Pool) Run(ctx context.Context) error {
@@ -319,9 +395,15 @@ func (p *Pool) handleSensorReading(raw []byte) {
 		p.cfg.OnReading(r)
 	}
 
-	for _, alert := range evaluateRules(r) {
-		log.Printf("[ALERT] %s — %s %s (%.2f vs %.2f)",
-			alert.FarmID, alert.Level, alert.Rule, alert.Value, alert.Threshold)
+	for _, alert := range evaluateRules(r, p.cooldown) {
+		// Attach human-readable farm name
+		alert.FarmName = p.farmName(alert.FarmID)
+		log.Printf("[ALERT] %s (%s) — %s %s (%.2f vs %.2f)",
+			alert.FarmName, alert.FarmID, alert.Level, alert.Rule, alert.Value, alert.Threshold)
+
+		// Persist to DB so the frontend can load recent alerts on page load
+		p.persistAlert(alert)
+
 		select {
 		case p.cfg.AlertCh <- alert:
 		default:
@@ -329,6 +411,19 @@ func (p *Pool) handleSensorReading(raw []byte) {
 	}
 
 	p.writer.add(r)
+}
+
+// persistAlert writes the alert to the alerts table so it survives page reloads.
+func (p *Pool) persistAlert(a Alert) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, err := p.cfg.DBPool.Exec(ctx, `
+		INSERT INTO alerts (farm_id, time, level, rule, value, threshold)
+		VALUES ($1, $2, $3, $4, $5, $6)
+	`, a.FarmID, a.Timestamp, string(a.Level), a.Rule, a.Value, a.Threshold)
+	if err != nil {
+		log.Printf("[WARN] failed to persist alert farm=%s rule=%s: %v", a.FarmID, a.Rule, err)
+	}
 }
 
 func (p *Pool) handleWeatherEvent(raw []byte) {
@@ -339,10 +434,17 @@ func (p *Pool) handleWeatherEvent(raw []byte) {
 	}
 	if w.Condition == "storm" || w.RainfallMM > 50 {
 		ts, _ := time.Parse(time.RFC3339Nano, w.Timestamp)
+		if !p.cooldown.allow(w.FarmID, "severe_weather") {
+			return
+		}
 		alert := Alert{
-			FarmID: w.FarmID, Timestamp: ts,
-			Level: AlertWarning, Rule: "severe_weather",
-			Value: w.RainfallMM, Threshold: 50,
+			FarmID:    w.FarmID,
+			FarmName:  p.farmName(w.FarmID),
+			Timestamp: ts,
+			Level:     AlertWarning,
+			Rule:      "severe_weather",
+			Value:     w.RainfallMM,
+			Threshold: 50,
 		}
 		select {
 		case p.cfg.AlertCh <- alert:

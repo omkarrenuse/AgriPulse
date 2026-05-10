@@ -235,10 +235,13 @@ with DAG(
     catchup=False,
     tags=["agripulse", "ndvi", "satellite", "crop-health"],
     default_args={
-        "owner":             "agripulse",
-        "retries":           2,
-        "retry_delay":       300,
-        "execution_timeout": timedelta(seconds=900),
+        "owner":                    "agripulse",
+        "retries":                  3,
+        # Exponential backoff: retry 1 → 10 min, retry 2 → 20 min, retry 3 → 40 min
+        "retry_delay":              timedelta(minutes=10),
+        "retry_exponential_backoff": True,
+        "max_retry_delay":          timedelta(hours=2),
+        "execution_timeout":        timedelta(seconds=900),
     },
 ) as dag:
 

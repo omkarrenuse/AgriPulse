@@ -193,10 +193,13 @@ with DAG(
     catchup=False,
     tags=["agripulse", "market", "prices", "ingestion"],
     default_args={
-        "owner":             "agripulse",
-        "retries":           2,
-        "retry_delay":       120,
-        "execution_timeout": timedelta(seconds=600),
+        "owner":                    "agripulse",
+        "retries":                  3,
+        # Exponential backoff: retry 1 → 5 min, retry 2 → 10 min, retry 3 → 20 min
+        "retry_delay":              timedelta(minutes=5),
+        "retry_exponential_backoff": True,
+        "max_retry_delay":          timedelta(hours=1),
+        "execution_timeout":        timedelta(seconds=600),
     },
 ) as dag:
 

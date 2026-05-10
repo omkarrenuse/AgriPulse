@@ -137,10 +137,13 @@ with DAG(
     catchup=False,
     tags=["agripulse", "weather", "ingestion"],
     default_args={
-        "owner":            "agripulse",
-        "retries":          3,
-        "retry_delay":      60,        # seconds
-        "execution_timeout": timedelta(seconds=300),      # 5 min max
+        "owner":                    "agripulse",
+        "retries":                  3,
+        # Exponential backoff: retry 1 → 2 min, retry 2 → 4 min, retry 3 → 8 min
+        "retry_delay":              timedelta(minutes=2),
+        "retry_exponential_backoff": True,
+        "max_retry_delay":          timedelta(minutes=30),
+        "execution_timeout":        timedelta(seconds=300),
     },
 ) as dag:
 

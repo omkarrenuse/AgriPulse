@@ -10,6 +10,7 @@ GET  /health
 """
 
 import os
+import sys
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -17,15 +18,39 @@ from typing import Optional
 import numpy as np
 import psycopg2
 import psycopg2.extras
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
+
+# Allow importing from ml/shared when running inside Docker (PYTHONPATH=/app)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from shared.auth import require_api_key  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("anomaly_detector")
 
-app = FastAPI(title="AgriPulse Anomaly Detector", version="1.0.0")
+app = FastAPI(
+    title="AgriPulse Anomaly Detector",
+    version="1.0.0",
+    description=(
+        "Detects anomalous sensor readings for a farm using Isolation Forest. "
+        "Requires `X-ML-API-Key` header when `ML_API_KEY` env var is set."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+
+# ── Global exception handler — ensures all errors return JSON, never plain text ──
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception on {request.url}: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error: {exc}"},
+    )
 
 DB_URL = os.getenv(
     "DATABASE_URL",
@@ -67,10 +92,15 @@ def fetch_readings(farm_id: str, hours: int) -> list[dict]:
         ORDER BY time DESC
         LIMIT 500
     """
-    with get_db() as conn:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute(sql, (farm_id, hours))
-            rows = cur.fetchall()
+    try:
+        with get_db() as conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(sql, (farm_id, hours))
+                rows = cur.fetchall()
+    except Exception as e:
+        logger.error(f"DB error fetching readings for {farm_id}: {e}")
+        raise HTTPException(status_code=503, detail=f"Database unavailable: {e}")
+
     # Cast Decimal → float so numpy arithmetic works correctly
     result = []
     for r in rows:
@@ -121,12 +151,20 @@ def run_isolation_forest(readings: list[dict]) -> list[dict]:
     Fit Isolation Forest on the readings and return anomaly scores.
     contamination=0.05 means we expect ~5% of readings to be anomalous.
     """
-    # Build feature matrix
+    # Build feature matrix — cast every value to float to handle
+    # psycopg2 returning decimal.Decimal for NUMERIC columns.
     X = []
     valid_indices = []
     for i, r in enumerate(readings):
-        row = [r.get(col) or 0.0 for col in FEATURE_COLS]
-        if any(v is None for v in row):
+        row = []
+        skip = False
+        for col in FEATURE_COLS:
+            v = r.get(col)
+            if v is None:
+                skip = True
+                break
+            row.append(float(v))   # explicit float() handles Decimal, int, numpy types
+        if skip:
             continue
         X.append(row)
         valid_indices.append(i)
@@ -134,7 +172,7 @@ def run_isolation_forest(readings: list[dict]) -> list[dict]:
     if len(X) < 5:
         return []
 
-    X_arr = np.array(X, dtype=np.float32)
+    X_arr = np.array(X, dtype=np.float64)
 
     # Scale features
     scaler = StandardScaler()
@@ -160,7 +198,8 @@ def run_isolation_forest(readings: list[dict]) -> list[dict]:
         is_anomaly = label == -1
 
         if is_anomaly:
-            row = np.array([reading.get(col) or 0.0 for col in FEATURE_COLS])
+            # Build float row — same explicit cast to avoid Decimal arithmetic errors
+            row = np.array([float(reading.get(col) or 0.0) for col in FEATURE_COLS], dtype=np.float64)
             z_scores = {
                 col: float((row[j] - means[j]) / stds[j])
                 for j, col in enumerate(FEATURE_COLS)
@@ -172,12 +211,12 @@ def run_isolation_forest(readings: list[dict]) -> list[dict]:
         results.append({
             "time":             reading["time"].isoformat() if hasattr(reading["time"], "isoformat") else str(reading["time"]),
             "is_anomaly":       is_anomaly,
-            "anomaly_score":    round(float(score), 4),  # lower = more anomalous
+            "anomaly_score":    round(float(score), 4),
             "simulator_flag":   bool(reading.get("simulator_anomaly", False)),
-            "soil_moisture":    reading.get("soil_moisture"),
-            "temperature":      reading.get("temperature"),
-            "humidity":         reading.get("humidity"),
-            "soil_ph":          reading.get("soil_ph"),
+            "soil_moisture":    float(reading["soil_moisture"]) if reading.get("soil_moisture") is not None else None,
+            "temperature":      float(reading["temperature"])   if reading.get("temperature")   is not None else None,
+            "humidity":         float(reading["humidity"])      if reading.get("humidity")       is not None else None,
+            "soil_ph":          float(reading["soil_ph"])       if reading.get("soil_ph")        is not None else None,
             "reasons":          reasons,
         })
 
@@ -187,8 +226,8 @@ def run_isolation_forest(readings: list[dict]) -> list[dict]:
 # ── API ────────────────────────────────────────────────────────────────────────
 
 class DetectRequest(BaseModel):
-    farm_id: str
-    hours:   int = 24   # look-back window
+    farm_id: str = Field(..., example="FARM-001", description="Farm identifier (FARM-NNN format)")
+    hours:   int = Field(24, ge=1, le=168, description="Look-back window in hours (1–168)")
 
 
 class AnomalyReading(BaseModel):
@@ -214,24 +253,35 @@ class DetectResponse(BaseModel):
     generated_at:     str
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check", tags=["ops"])
 def health():
     return {"status": "ok", "service": "anomaly_detector"}
 
 
-@app.post("/detect", response_model=DetectResponse)
+@app.post("/detect", response_model=DetectResponse, summary="Detect sensor anomalies", tags=["ml"])
 def detect(req: DetectRequest):
     if req.hours < 1 or req.hours > 168:
         raise HTTPException(status_code=400, detail="hours must be between 1 and 168")
 
-    readings = fetch_readings(req.farm_id, req.hours)
+    try:
+        readings = fetch_readings(req.farm_id, req.hours)
+    except HTTPException:
+        raise  # already formatted
+    except Exception as e:
+        logger.error(f"Unexpected error fetching readings: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Failed to fetch sensor data: {e}")
+
     if not readings:
         raise HTTPException(
             status_code=422,
             detail=f"No sensor data found for {req.farm_id} in the last {req.hours} hours"
         )
 
-    results = run_isolation_forest(readings)
+    try:
+        results = run_isolation_forest(readings)
+    except Exception as e:
+        logger.error(f"Isolation Forest failed for {req.farm_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Model error: {e}")
 
     anomalies = [r for r in results if r["is_anomaly"]]
     anomaly_count = len(anomalies)
