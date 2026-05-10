@@ -1,142 +1,255 @@
-<svg width="100%" viewBox="0 0 680 745.78" role="img" style="" xmlns="http://www.w3.org/2000/svg">
-  <title style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto">AgriPulse project directory structure</title>
-  <desc style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto">Full folder and file layout for the AgriPulse project</desc>
+<svg width="100%" viewBox="0 0 720 1080" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>AgriPulse project directory structure</title>
+  <desc>Full folder and file layout for the AgriPulse project</desc>
 
-  <!-- Root -->
-  <text x="40" y="30" style="fill:rgb(250, 249, 245);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">agripulse/</text>
+  <!-- Background -->
+  <rect width="720" height="1080" fill="#0a0e0f" rx="12"/>
 
-  <!-- Top-level files -->
-  <text x="60" y="56" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="90" y="56" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">main.go</text>
-  <text x="200" y="56" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Go entry point, wires DB + Kafka + HTTP</text>
+  <!-- Shared style shortcuts via defs -->
+  <defs>
+    <style>
+      .root  { font: 600 14px 'Sora', 'Segoe UI', sans-serif; fill: #22d3a0; }
+      .dir   { font: 600 13px 'Sora', 'Segoe UI', sans-serif; fill: #c2c0b6; }
+      .file  { font: 400 12px 'DM Mono', 'Courier New', monospace; fill: #c2c0b6; }
+      .desc  { font: 400 11px 'DM Mono', 'Courier New', monospace; fill: #9c9a92; }
+      .tree  { font: 400 12px 'DM Mono', 'Courier New', monospace; fill: #546a6e; }
+      .badge { font: 600 9px 'DM Mono', 'Courier New', monospace; fill: #22d3a0; }
+      .new   { font: 600 9px 'DM Mono', 'Courier New', monospace; fill: #fbbf24; }
+      .div   { stroke: rgba(222,220,209,0.12); stroke-width: 0.5; }
+    </style>
+  </defs>
 
-  <text x="60" y="76" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="90" y="76" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">go.mod / go.sum</text>
-  <text x="200" y="76" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Go module + dependency lock</text>
+  <!-- ── Root ── -->
+  <text x="40" y="36" class="root">agripulse/</text>
 
-  <text x="60" y="96" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="90" y="96" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">schema.sql</text>
-  <text x="200" y="96" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">TimescaleDB hypertables + seed data</text>
+  <!-- ── Top-level files ── -->
+  <text x="60"  y="60" class="tree">├──</text>
+  <text x="90"  y="60" class="file">main.go</text>
+  <text x="210" y="60" class="desc">Entry point — router, auth, ML proxy, alerts REST</text>
 
-  <text x="60" y="116" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="90" y="116" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">docker-compose.yml</text>
-  <text x="200" y="116" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Full local dev stack</text>
+  <text x="60"  y="78" class="tree">├──</text>
+  <text x="90"  y="78" class="file">schema.sql</text>
+  <text x="210" y="78" class="desc">TimescaleDB hypertables, alerts table, seed data</text>
 
-  <text x="60" y="136" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="90" y="136" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">.env.example</text>
-  <text x="200" y="136" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Env vars template</text>
+  <text x="60"  y="96" class="tree">├──</text>
+  <text x="90"  y="96" class="file">docker-compose.yml</text>
+  <text x="210" y="96" class="desc">10-service local dev stack (ML_API_KEY support)</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="152" x2="640" y2="152" stroke="var(--color-border-tertiary)" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgba(222, 220, 209, 0.15);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <text x="60"  y="114" class="tree">├──</text>
+  <text x="90"  y="114" class="file">go.mod / go.sum</text>
+  <text x="210" y="114" class="desc">Go module + dependency lock</text>
 
-  <!-- internal/ -->
-  <text x="60" y="174" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">├── internal/</text>
-  <text x="170" y="174" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Go packages (not importable externally)</text>
+  <text x="60"  y="132" class="tree">└──</text>
+  <text x="90"  y="132" class="file">README.md</text>
+  <text x="210" y="132" class="desc">Setup guide, API reference, alert rules</text>
 
-  <text x="90" y="196" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="196" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">worker/</text>
-  <text x="210" y="196" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Kafka consumer + goroutine pool</text>
+  <line x1="40" y1="148" x2="680" y2="148" class="div"/>
 
-  <text x="130" y="216" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="155" y="216" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">pool.go</text>
-  <text x="250" y="216" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">50-goroutine worker pool, alert rules</text>
+  <!-- ── internal/ ── -->
+  <text x="60"  y="168" class="dir">├── internal/</text>
+  <text x="175" y="168" class="desc">Go packages (not importable externally)</text>
 
-  <text x="130" y="236" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="155" y="236" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">pool_test.go</text>
-  <text x="250" y="236" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Unit tests for alert rule evaluation</text>
+  <!-- auth/ -->
+  <text x="90"  y="188" class="tree">├──</text>
+  <text x="115" y="188" class="dir">auth/</text>
+  <text x="210" y="188" class="desc">JWT auth service + Gin middleware</text>
 
-  <text x="90" y="258" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="258" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">hub/</text>
-  <text x="210" y="258" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">WebSocket broadcast hub</text>
+  <text x="130" y="206" class="tree">├──</text>
+  <text x="155" y="206" class="file">auth.go</text>
+  <text x="260" y="206" class="desc">Register, login, token issue (bcrypt + HS256)</text>
 
-  <text x="130" y="278" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="155" y="278" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">hub.go</text>
-  <text x="250" y="278" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Single-goroutine hub, client fan-out</text>
+  <text x="130" y="222" class="tree">└──</text>
+  <text x="155" y="222" class="file">middleware.go</text>
+  <text x="260" y="222" class="desc">RequireAuth, RequireRole, GetClaims, user_id inject</text>
 
-  <text x="90" y="300" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="115" y="300" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">db/</text>
-  <text x="210" y="300" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Database query layer</text>
+  <!-- middleware/ — NEW -->
+  <text x="90"  y="242" class="tree">├──</text>
+  <text x="115" y="242" class="dir">middleware/</text>
+  <text x="210" y="242" class="desc">HTTP middleware</text>
+  <text x="430" y="242" class="new">NEW</text>
 
-  <text x="130" y="320" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="155" y="320" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">queries.go</text>
-  <text x="250" y="320" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">pgx query helpers, batch inserts</text>
+  <text x="130" y="260" class="tree">├──</text>
+  <text x="155" y="260" class="file">logger.go</text>
+  <text x="260" y="260" class="desc">Structured JSON request logger (slog, X-Request-ID)</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="336" x2="640" y2="336" stroke="var(--color-border-tertiary)" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgba(222, 220, 209, 0.15);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <text x="130" y="276" class="tree">└──</text>
+  <text x="155" y="276" class="file">validate.go</text>
+  <text x="260" y="276" class="desc">ValidFarmID, ParseHoursQuery, ValidateCommodity</text>
 
-  <!-- simulator/ -->
-  <text x="60" y="358" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">├── simulator/</text>
-  <text x="180" y="358" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Python sensor data simulator</text>
+  <!-- mlauth/ — NEW -->
+  <text x="90"  y="296" class="tree">├──</text>
+  <text x="115" y="296" class="dir">mlauth/</text>
+  <text x="210" y="296" class="desc">Shared ML API key constant</text>
+  <text x="430" y="296" class="new">NEW</text>
 
-  <text x="90" y="378" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="378" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">simulator.py</text>
-  <text x="240" y="378" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">10 virtual farms → Kafka producer</text>
+  <text x="130" y="314" class="tree">└──</text>
+  <text x="155" y="314" class="file">mlauth.go</text>
+  <text x="260" y="314" class="desc">X-ML-API-Key header name + key reader</text>
 
-  <text x="90" y="398" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="115" y="398" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">requirements.txt</text>
-  <text x="240" y="398" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">confluent-kafka, faker</text>
+  <!-- worker/ -->
+  <text x="90"  y="334" class="tree">├──</text>
+  <text x="115" y="334" class="dir">worker/</text>
+  <text x="210" y="334" class="desc">Kafka consumer + goroutine pool</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="414" x2="640" y2="414" stroke="var(--color-border-tertiary)" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgba(222, 220, 209, 0.15);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <text x="130" y="352" class="tree">└──</text>
+  <text x="155" y="352" class="file">pool.go</text>
+  <text x="260" y="352" class="desc">50 workers, 7 alert rules, 5-min cooldown, persistAlert</text>
 
-  <!-- dags/ -->
-  <text x="60" y="436" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">├── dags/</text>
-  <text x="145" y="436" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Airflow DAGs (mounted into container)</text>
+  <!-- hub/ -->
+  <text x="90"  y="372" class="tree">└──</text>
+  <text x="115" y="372" class="dir">hub/</text>
+  <text x="210" y="372" class="desc">WebSocket broadcast hub</text>
 
-  <text x="90" y="456" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="456" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">weather_dag.py</text>
-  <text x="270" y="456" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Hourly OpenWeather API pull</text>
+  <text x="130" y="390" class="tree">└──</text>
+  <text x="155" y="390" class="file">hub.go</text>
+  <text x="260" y="390" class="desc">Single-goroutine hub, per-client write pump</text>
 
-  <text x="90" y="476" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="476" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">market_prices_dag.py</text>
-  <text x="270" y="476" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Daily commodity price ingestion</text>
+  <line x1="40" y1="406" x2="680" y2="406" class="div"/>
 
-  <text x="90" y="496" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="115" y="496" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">ndvi_dag.py</text>
-  <text x="270" y="496" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Weekly NASA NDVI satellite pull</text>
+  <!-- ── ml/ ── -->
+  <text x="60"  y="426" class="dir">├── ml/</text>
+  <text x="120" y="426" class="desc">Python ML microservices (FastAPI + Swagger)</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="512" x2="640" y2="512" stroke="var(--color-border-tertiary)" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgba(222, 220, 209, 0.15);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <!-- shared/ — NEW -->
+  <text x="90"  y="446" class="tree">├──</text>
+  <text x="115" y="446" class="dir">shared/</text>
+  <text x="210" y="446" class="desc">Shared utilities across all ML services</text>
+  <text x="430" y="446" class="new">NEW</text>
 
-  <!-- ml/ -->
-  <text x="60" y="534" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">├── ml/</text>
-  <text x="120" y="534" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Python ML microservices (FastAPI)</text>
+  <text x="130" y="464" class="tree">└──</text>
+  <text x="155" y="464" class="file">auth.py</text>
+  <text x="260" y="464" class="desc">FastAPI Depends — validates X-ML-API-Key header</text>
 
-  <text x="90" y="554" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="554" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">yield_predictor/</text>
-  <text x="250" y="554" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">scikit-learn crop yield model</text>
+  <!-- yield_predictor/ -->
+  <text x="90"  y="484" class="tree">├──</text>
+  <text x="115" y="484" class="dir">yield_predictor/</text>
+  <text x="260" y="484" class="desc">XGBoost crop yield model  · :8001</text>
 
-  <text x="90" y="574" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="115" y="574" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">price_forecaster/</text>
-  <text x="250" y="574" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Prophet commodity price forecast</text>
+  <text x="130" y="500" class="tree">├──</text>
+  <text x="155" y="500" class="file">main.py</text>
+  <text x="260" y="500" class="desc">POST /predict — 30d features → t/ha forecast</text>
 
-  <text x="90" y="594" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="115" y="594" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">anomaly_detector/</text>
-  <text x="250" y="594" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Isolation forest for sensor faults</text>
+  <text x="130" y="516" class="tree">├──</text>
+  <text x="155" y="516" class="file">Dockerfile</text>
+  <text x="260" y="516" class="desc">Build context: ml/ root (includes shared/)</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="610" x2="640" y2="610" stroke="var(--color-border-tertiary)" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgba(222, 220, 209, 0.15);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <text x="130" y="532" class="tree">└──</text>
+  <text x="155" y="532" class="file">requirements.txt</text>
+  <text x="260" y="532" class="desc">fastapi, xgboost, psycopg2-binary, pydantic</text>
 
-  <!-- frontend/ -->
-  <text x="60" y="632" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">└── frontend/</text>
-  <text x="175" y="632" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">React + Vite app</text>
+  <!-- price_forecaster/ -->
+  <text x="90"  y="552" class="tree">├──</text>
+  <text x="115" y="552" class="dir">price_forecaster/</text>
+  <text x="260" y="552" class="desc">AutoARIMA price forecast  · :8002</text>
 
-  <text x="90" y="652" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="115" y="652" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:14px;font-weight:500;text-anchor:start;dominant-baseline:auto">src/</text>
+  <text x="130" y="568" class="tree">├──</text>
+  <text x="155" y="568" class="file">main.py</text>
+  <text x="260" y="568" class="desc">POST /forecast — 7-day price + confidence bands</text>
 
-  <text x="130" y="672" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="155" y="672" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">LiveSensorChart.jsx</text>
-  <text x="320" y="672" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">WS hook + Recharts live feed</text>
+  <text x="130" y="584" class="tree">├──</text>
+  <text x="155" y="584" class="file">Dockerfile</text>
+  <text x="260" y="584" class="desc">Build context: ml/ root (includes shared/)</text>
 
-  <text x="130" y="692" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="155" y="692" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">FarmMap.jsx</text>
-  <text x="320" y="692" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Mapbox farm overview</text>
+  <text x="130" y="600" class="tree">└──</text>
+  <text x="155" y="600" class="file">requirements.txt</text>
+  <text x="260" y="600" class="desc">fastapi, statsforecast, pandas, psycopg2-binary</text>
 
-  <text x="130" y="712" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">├──</text>
-  <text x="155" y="712" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">MarketView.jsx</text>
-  <text x="320" y="712" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Price charts + alert feed</text>
+  <!-- anomaly_detector/ -->
+  <text x="90"  y="620" class="tree">└──</text>
+  <text x="115" y="620" class="dir">anomaly_detector/</text>
+  <text x="260" y="620" class="desc">Isolation Forest anomaly detection  · :8003</text>
 
-  <text x="130" y="732" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">└──</text>
-  <text x="155" y="732" style="fill:var(--color-text-secondary);fill:rgb(194, 192, 182);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">store.js</text>
-  <text x="320" y="732" style="fill:var(--color-text-tertiary);fill:rgb(156, 154, 146);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:12px;font-weight:400;text-anchor:start;dominant-baseline:auto">Zustand global state</text>
+  <text x="130" y="636" class="tree">├──</text>
+  <text x="155" y="636" class="file">main.py</text>
+  <text x="260" y="636" class="desc">POST /detect — Decimal→float fix, JSON error handler</text>
+
+  <text x="130" y="652" class="tree">├──</text>
+  <text x="155" y="652" class="file">Dockerfile</text>
+  <text x="260" y="652" class="desc">Build context: ml/ root (includes shared/)</text>
+
+  <text x="130" y="668" class="tree">└──</text>
+  <text x="155" y="668" class="file">requirements.txt</text>
+  <text x="260" y="668" class="desc">fastapi, scikit-learn, numpy, psycopg2-binary</text>
+
+  <line x1="40" y1="684" x2="680" y2="684" class="div"/>
+
+  <!-- ── dags/ ── -->
+  <text x="60"  y="704" class="dir">├── dags/</text>
+  <text x="145" y="704" class="desc">Airflow DAGs — mounted into scheduler + webserver</text>
+
+  <text x="90"  y="722" class="tree">├──</text>
+  <text x="115" y="722" class="file">weather_dag.py</text>
+  <text x="270" y="722" class="desc">Hourly OpenWeather pull  · 3 retries, exp backoff 2 min</text>
+
+  <text x="90"  y="738" class="tree">├──</text>
+  <text x="115" y="738" class="file">market_prices_dag.py</text>
+  <text x="270" y="738" class="desc">Daily Agmarknet prices  · 3 retries, exp backoff 5 min</text>
+
+  <text x="90"  y="754" class="tree">└──</text>
+  <text x="115" y="754" class="file">ndvi_dag.py</text>
+  <text x="270" y="754" class="desc">Weekly NASA NDVI  · 3 retries, exp backoff 10 min</text>
+
+  <line x1="40" y1="770" x2="680" y2="770" class="div"/>
+
+  <!-- ── simulator/ ── -->
+  <text x="60"  y="790" class="dir">├── simulator/</text>
+  <text x="180" y="790" class="desc">Python sensor data simulator → Kafka</text>
+
+  <text x="90"  y="808" class="tree">└──</text>
+  <text x="115" y="808" class="file">simulator.py</text>
+  <text x="240" y="808" class="desc">10 farms, 5s interval, seasonal/diurnal patterns, named profiles</text>
+
+  <line x1="40" y1="824" x2="680" y2="824" class="div"/>
+
+  <!-- ── frontend/ ── -->
+  <text x="60"  y="844" class="dir">└── frontend/src/</text>
+  <text x="195" y="844" class="desc">React + Vite  · Zustand · Recharts</text>
+
+  <!-- components -->
+  <text x="90"  y="864" class="tree">├──</text>
+  <text x="115" y="864" class="dir">components/</text>
+
+  <text x="130" y="880" class="tree">├──</text>
+  <text x="155" y="880" class="file">Dashboard.jsx</text>
+  <text x="310" y="880" class="desc">Loads persisted alerts on mount via REST</text>
+
+  <text x="130" y="896" class="tree">├──</text>
+  <text x="155" y="896" class="file">AlertPanel.jsx</text>
+  <text x="310" y="896" class="desc">Farm name in accent, rule | farm | value columns</text>
+
+  <text x="130" y="912" class="tree">├──</text>
+  <text x="155" y="912" class="file">AnomalyPanel.jsx</text>
+  <text x="310" y="912" class="desc">Isolation Forest results, defensive JSON fetch</text>
+
+  <text x="130" y="928" class="tree">├──</text>
+  <text x="155" y="928" class="file">YieldForecast.jsx</text>
+  <text x="310" y="928" class="desc">XGBoost yield card, defensive JSON fetch</text>
+
+  <text x="130" y="944" class="tree">├──</text>
+  <text x="155" y="944" class="file">PriceForecast.jsx</text>
+  <text x="310" y="944" class="desc">AutoARIMA 7-day chart + table, defensive JSON fetch</text>
+
+  <text x="130" y="960" class="tree">└──</text>
+  <text x="155" y="960" class="file">NotificationToast.jsx</text>
+  <text x="310" y="960" class="desc">Toast alerts — shows FarmName, not raw ID</text>
+
+  <!-- store + hooks -->
+  <text x="90"  y="980" class="tree">├──</text>
+  <text x="115" y="980" class="dir">store/</text>
+
+  <text x="130" y="996" class="tree">├──</text>
+  <text x="155" y="996" class="file">useFarmStore.js</text>
+  <text x="310" y="996" class="desc">Readings (60/farm), alerts (100 total), dedup by key</text>
+
+  <text x="130" y="1012" class="tree">└──</text>
+  <text x="155" y="1012" class="file">useAuthStore.js</text>
+  <text x="310" y="1012" class="desc">JWT token + authFetch helper (sessionStorage)</text>
+
+  <text x="90"  y="1032" class="tree">└──</text>
+  <text x="115" y="1032" class="dir">hooks/</text>
+
+  <text x="130" y="1050" class="tree">└──</text>
+  <text x="155" y="1050" class="file">useLiveFeed.js</text>
+  <text x="310" y="1050" class="desc">WebSocket connect, auto-reconnect 3s, routes messages</text>
+
 </svg>

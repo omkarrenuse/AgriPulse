@@ -5,6 +5,7 @@ import useAuthStore from "../store/useAuthStore"
 import SensorChart from "./SensorChart"
 import StatCard from "./StatCard"
 import AlertPanel from "./AlertPanel"
+import WeatherPanel from "./WeatherPanel"
 import FarmSidebar from "./FarmSidebar"
 import YieldForecast from "./YieldForecast"
 import PriceForecast from "./PriceForecast"
@@ -111,6 +112,8 @@ export default function Dashboard({ farms, selectedFarm, onSelectFarm, user, onL
         </section>
 
         <AlertPanel alerts={alerts} />
+
+        <WeatherPanel farm={selectedFarm} />
 
         {/* ── ML Intelligence Row ── */}
         <section className="ml-grid">

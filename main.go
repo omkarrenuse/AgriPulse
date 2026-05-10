@@ -215,6 +215,60 @@ func setupRouter(wsHub *hub.Hub, db *pgxpool.Pool, authSvc *auth.Service) *gin.E
 			c.JSON(http.StatusOK, rows)
 		})
 
+		// GET /api/v1/farms/:farm_id/weather — latest weather event from Airflow DAG
+		api.GET("/farms/:farm_id/weather", middleware.ValidFarmID(), func(c *gin.Context) {
+			farmID := c.Param("farm_id")
+			if !canAccessFarm(c, db, farmID) {
+				c.JSON(http.StatusForbidden, gin.H{"error": "access denied"})
+				return
+			}
+			type WeatherRow struct {
+				Time          time.Time  `json:"time"`
+				Condition     string     `json:"condition"`
+				Description   *string    `json:"description"`
+				RainfallMM    float64    `json:"rainfall_mm"`
+				WindKmh       float64    `json:"wind_kmh"`
+				UVIndex       float64    `json:"uv_index"`
+				FeelsLike     *float64   `json:"feels_like"`
+				HumidityPct   *float64   `json:"humidity_pct"`
+				PressureHpa   *float64   `json:"pressure_hpa"`
+				CloudPct      *float64   `json:"cloud_pct"`
+				VisibilityKm  *float64   `json:"visibility_km"`
+			}
+			row := db.QueryRow(c.Request.Context(), `
+				SELECT time, condition, description, rainfall_mm, wind_kmh, uv_index,
+				       feels_like, humidity_pct, pressure_hpa, cloud_pct, visibility_km
+				FROM weather_events
+				WHERE farm_id = $1
+				ORDER BY time DESC
+				LIMIT 1
+			`, farmID)
+			var w WeatherRow
+			if err := row.Scan(
+				&w.Time, &w.Condition, &w.Description,
+				&w.RainfallMM, &w.WindKmh, &w.UVIndex,
+				&w.FeelsLike, &w.HumidityPct, &w.PressureHpa,
+				&w.CloudPct, &w.VisibilityKm,
+			); err != nil {
+				c.JSON(http.StatusOK, gin.H{"available": false})
+				return
+			}
+			c.JSON(http.StatusOK, gin.H{
+				"available":     true,
+				"time":          w.Time.UTC().Format(time.RFC3339),
+				"condition":     w.Condition,
+				"description":   w.Description,
+				"rainfall_mm":   w.RainfallMM,
+				"wind_kmh":      w.WindKmh,
+				"uv_index":      w.UVIndex,
+				"feels_like":    w.FeelsLike,
+				"humidity_pct":  w.HumidityPct,
+				"pressure_hpa":  w.PressureHpa,
+				"cloud_pct":     w.CloudPct,
+				"visibility_km": w.VisibilityKm,
+			})
+		})
+
 		// GET /api/v1/farms/:farm_id/alerts — recent alerts (last 24h, max 50)
 		// Called on page load so the frontend has alerts even if it connected after they fired.
 		api.GET("/farms/:farm_id/alerts", middleware.ValidFarmID(), func(c *gin.Context) {

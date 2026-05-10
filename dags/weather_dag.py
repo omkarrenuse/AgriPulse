@@ -57,7 +57,7 @@ def fetch_and_store_weather(**context):
 
     for farm in FARM_LOCATIONS:
         try:
-            # OpenWeather current weather endpoint (free tier)
+            # ── Current weather (free tier) ───────────────────────────────────
             url = (
                 f"https://api.openweathermap.org/data/2.5/weather"
                 f"?lat={farm['lat']}&lon={farm['lon']}"
@@ -67,28 +67,67 @@ def fetch_and_store_weather(**context):
             resp.raise_for_status()
             data = resp.json()
 
-            # Map OpenWeather condition codes to our schema
             weather_id  = data["weather"][0]["id"]
             condition   = map_condition(weather_id)
+            description = data["weather"][0].get("description", "")
             rainfall_mm = data.get("rain", {}).get("1h", 0.0)
-            wind_kmh    = data["wind"]["speed"] * 3.6  # m/s → km/h
-            uv_index    = 0.0  # UV requires separate API call (pro tier)
+            wind_kmh    = data["wind"]["speed"] * 3.6          # m/s → km/h
+            feels_like  = data["main"].get("feels_like", None)
+            humidity    = data["main"].get("humidity", None)    # %
+            pressure    = data["main"].get("pressure", None)    # hPa
+            cloud_pct   = data.get("clouds", {}).get("all", None)
+            vis_m       = data.get("visibility", None)
+            vis_km      = round(vis_m / 1000, 2) if vis_m is not None else None
+
+            # ── UV index — One Call API 3.0 (free up to 1000 calls/day) ──────
+            # Falls back to 0 if the key doesn't have One Call access
+            uv_index = 0.0
+            try:
+                uv_url = (
+                    f"https://api.openweathermap.org/data/3.0/onecall"
+                    f"?lat={farm['lat']}&lon={farm['lon']}"
+                    f"&exclude=minutely,hourly,daily,alerts"
+                    f"&appid={api_key}&units=metric"
+                )
+                uv_resp = requests.get(uv_url, timeout=10)
+                if uv_resp.status_code == 200:
+                    uv_index = uv_resp.json().get("current", {}).get("uvi", 0.0)
+                elif uv_resp.status_code == 401:
+                    # Key doesn't have One Call 3.0 — try legacy 2.5 UV endpoint
+                    uv_url2 = (
+                        f"https://api.openweathermap.org/data/2.5/uvi"
+                        f"?lat={farm['lat']}&lon={farm['lon']}&appid={api_key}"
+                    )
+                    uv_resp2 = requests.get(uv_url2, timeout=10)
+                    if uv_resp2.status_code == 200:
+                        uv_index = uv_resp2.json().get("value", 0.0)
+            except Exception as e:
+                log.debug(f"[WEATHER] UV fetch skipped for {farm['farm_id']}: {e}")
 
             cursor.execute("""
                 INSERT INTO weather_events
-                    (time, farm_id, condition, rainfall_mm, wind_kmh, uv_index)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                    (time, farm_id, condition, description, rainfall_mm, wind_kmh,
+                     uv_index, feels_like, humidity_pct, pressure_hpa,
+                     cloud_pct, visibility_km)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (
                 datetime.now(timezone.utc),
                 farm["farm_id"],
                 condition,
+                description,
                 round(rainfall_mm, 1),
                 round(wind_kmh, 1),
-                round(uv_index, 1),
+                round(float(uv_index), 1),
+                round(feels_like, 1) if feels_like is not None else None,
+                round(humidity, 1)   if humidity   is not None else None,
+                round(pressure, 1)   if pressure   is not None else None,
+                round(cloud_pct, 1)  if cloud_pct  is not None else None,
+                vis_km,
             ))
             rows_inserted += 1
             log.info(f"[WEATHER] {farm['farm_id']} {farm['name']}: "
-                     f"{condition} rain={rainfall_mm}mm wind={wind_kmh:.1f}km/h")
+                     f"{condition} ({description}) rain={rainfall_mm}mm "
+                     f"wind={wind_kmh:.1f}km/h feels={feels_like}°C uv={uv_index}")
 
         except requests.RequestException as e:
             log.error(f"[WEATHER] API error for {farm['farm_id']}: {e}")
@@ -103,7 +142,6 @@ def fetch_and_store_weather(**context):
 
     log.info(f"[WEATHER] Done. inserted={rows_inserted} errors={errors}")
 
-    # Push metrics to XCom for monitoring
     context["ti"].xcom_push(key="rows_inserted", value=rows_inserted)
     context["ti"].xcom_push(key="errors",        value=errors)
 

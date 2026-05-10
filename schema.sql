@@ -90,13 +90,27 @@ SELECT add_continuous_aggregate_policy('sensor_hourly',
 
 -- ── Weather events ────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS weather_events (
-    time         TIMESTAMPTZ NOT NULL,
-    farm_id      TEXT        NOT NULL REFERENCES farms(id),
-    condition    TEXT,
-    rainfall_mm  NUMERIC(6,1),
-    wind_kmh     NUMERIC(5,1),
-    uv_index     NUMERIC(4,1)
+    time            TIMESTAMPTZ NOT NULL,
+    farm_id         TEXT        NOT NULL REFERENCES farms(id),
+    condition       TEXT,
+    description     TEXT,           -- e.g. "broken clouds", "light rain"
+    rainfall_mm     NUMERIC(6,1),
+    wind_kmh        NUMERIC(5,1),
+    uv_index        NUMERIC(4,1),
+    feels_like      NUMERIC(5,2),   -- perceived temperature °C
+    humidity_pct    NUMERIC(5,1),   -- ambient humidity %
+    pressure_hpa    NUMERIC(7,1),   -- atmospheric pressure hPa
+    cloud_pct       NUMERIC(5,1),   -- cloud cover %
+    visibility_km   NUMERIC(6,2)    -- visibility km
 );
+
+-- Add new columns to existing deployments (safe — IF NOT EXISTS)
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS description   TEXT;
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS feels_like    NUMERIC(5,2);
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS humidity_pct  NUMERIC(5,1);
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS pressure_hpa  NUMERIC(7,1);
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS cloud_pct     NUMERIC(5,1);
+ALTER TABLE weather_events ADD COLUMN IF NOT EXISTS visibility_km NUMERIC(6,2);
 
 SELECT create_hypertable('weather_events', 'time', if_not_exists => TRUE);
 
